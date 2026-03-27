@@ -1,0 +1,180 @@
+/**
+ * API Testing Examples
+ * 
+ * Run the server first:
+ *   npm run dev
+ * 
+ * Then execute tests from this file using curl, Postman, or the Thunder Client VS Code extension
+ */
+
+// ============================================
+// TEST 1: Create a new data record
+// ============================================
+// POST /api/data
+
+// Example 1: Send numeric value
+POST http://localhost:3000/api/data
+Content-Type: application/json
+
+{
+  "source": "sales-system",
+  "value": 500,
+  "metadata": {
+    "currency": "USD",
+    "region": "US-WEST"
+  }
+}
+
+// Expected Response (201):
+// {
+//   "success": true,
+//   "message": "Data processed and stored successfully",
+//   "data": {
+//     "id": "data_records_1",
+//     "processedData": {
+//       "source": "sales-system",
+//       "value": 500,
+//       "processedValue": 550,  // 500 * 1.1
+//       "metadata": {...},
+//       "timestamp": "...",
+//       "processingTime": 126
+//     },
+//     "timestamp": "..."
+//   }
+// }
+
+
+// Example 2: Send string value
+POST http://localhost:3000/api/data
+Content-Type: application/json
+
+{
+  "source": "user-service",
+  "value": "john-doe-123"
+}
+
+// Response: processedValue will be "PROCESSED_JOHN-DOE-123"
+
+
+// ============================================
+// TEST 2: Retrieve stored data by ID
+// ============================================
+// GET /api/data/:id
+
+GET http://localhost:3000/api/data/data_records_1
+
+// Expected Response (200):
+// {
+//   "success": true,
+//   "data": {
+//     "id": "data_records_1",
+//     "source": "sales-system",
+//     "value": 500,
+//     "processedValue": 550,
+//     "metadata": {...},
+//     "timestamp": "...",
+//     "processingTime": 126
+//   }
+// }
+
+
+// ============================================
+// TEST 3: Retrieve non-existent data
+// ============================================
+// GET /api/data/:id
+
+GET http://localhost:3000/api/data/data_records_999
+
+// Expected Response (404):
+// {
+//   "success": false,
+//   "message": "Data not found"
+// }
+
+
+// ============================================
+// TEST 4: Health check
+// ============================================
+// GET /health
+
+GET http://localhost:3000/health
+
+// Expected Response (200):
+// {
+//   "status": "ok",
+//   "timestamp": "2026-03-27T11:30:00.000Z",
+//   "uptime": 123.456
+// }
+
+
+// ============================================
+// TEST 5: Validation Error - Missing "source"
+// ============================================
+// POST /api/data
+
+POST http://localhost:3000/api/data
+Content-Type: application/json
+
+{
+  "value": 100
+}
+
+// Expected Response (400):
+// {
+//   "success": false,
+//   "message": "Missing required fields: source, value",
+//   "required": ["source", "value"]
+// }
+
+
+// ============================================
+// TEST 6: Validation Error - Invalid type
+// ============================================
+// POST /api/data
+
+POST http://localhost:3000/api/data
+Content-Type: application/json
+
+{
+  "source": 123,
+  "value": 100
+}
+
+// Expected Response (400):
+// {
+//   "success": false,
+//   "message": "Field \"source\" must be a string"
+// }
+
+
+// ============================================
+// CURL COMMANDS FOR TESTING
+// ============================================
+
+/*
+# Test 1: Create data with numeric value
+curl -X POST http://localhost:3000/api/data \
+  -H "Content-Type: application/json" \
+  -d '{"source":"sales-system","value":500,"metadata":{"currency":"USD"}}'
+
+# Test 2: Create data with string value
+curl -X POST http://localhost:3000/api/data \
+  -H "Content-Type: application/json" \
+  -d '{"source":"user-service","value":"john-doe"}'
+
+# Test 3: Get data by ID
+curl http://localhost:3000/api/data/data_records_1
+
+# Test 4: Health check
+curl http://localhost:3000/health
+
+# Test 5: Invalid request (missing source)
+curl -X POST http://localhost:3000/api/data \
+  -H "Content-Type: application/json" \
+  -d '{"value":100}'
+
+# Test 6: Invalid request (source not string)
+curl -X POST http://localhost:3000/api/data \
+  -H "Content-Type: application/json" \
+  -d '{"source":123,"value":100}'
+*/
